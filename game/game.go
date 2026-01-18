@@ -1,34 +1,101 @@
 package game
 
 import (
-	"fmt"
-	"math/rand"
-	"time"
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
 )
 
-func Start() {
-	rand.Seed(time.Now().UnixNano())
+func StartWeb() {
+	r := gin.Default()
+	r.LoadHTMLGlob("templates/*")
 
-	secret := rand.Intn(20) + 1 
-	attempts := 5
+	r.GET("/", showIndex)
+	r.POST("/start", startGame)
+	r.POST("/guess", makeGuess)
+	r.GET("/result", showResult)
+	r.GET("/leaderboard", showLeaderboard)
+	r.Run(":8080")
+}
 
-	fmt.Println("🎯 Guess the number (1 to 20)")
-	fmt.Println("You have 5 attempts")
+func showIndex(c *gin.Context) {
+	c.HTML(http.StatusOK, "index.html", nil)
+}
 
-	for i := 1; i <= attempts; i++ {
-		var guess int
-		fmt.Printf("Attempt %d: Enter your guess: ", i)
-		fmt.Scan(&guess)
+func startGame(c *gin.Context) {
+	level := c.PostForm("level")
 
-		if guess == secret {
-			fmt.Println("🎉 Correct! You won!")
-			return
-		} else if guess < secret {
-			fmt.Println("⬆️ Too low!")
-		} else {
-			fmt.Println("⬇️ Too high!")
-		}
+	var maxNum, attempts int
+
+	switch level {
+	case "easy":
+		maxNum = 10
+		attempts = 7
+	case "medium":
+		maxNum = 20
+		attempts = 5
+	case "hard":
+		maxNum = 50
+		attempts = 3
+	default:
+		maxNum = 20
+		attempts = 5
 	}
 
-	fmt.Printf("❌ Game Over! The correct number was %d\n", secret)
+	secret := generateSecret(maxNum)
+
+	// save in store
+	Store = GameStore{
+		Level:    level,
+		MaxNum:   maxNum,
+		Attempts: attempts,
+		Secret:   secret,
+	}
+
+	c.HTML(http.StatusOK, "game.html", gin.H{
+		"level":    level,
+		"maxNum":   maxNum,
+		"attempts": attempts,
+		"message":  "",
+	})
+}
+
+func makeGuess(c *gin.Context) {
+	guessStr := c.PostForm("guess")
+	guess, _ := strconv.Atoi(guessStr)
+
+	Store.Attempts--
+
+	hint := getHint(Store.Secret, guess)
+
+	if guess == Store.Secret {
+		Store.Win = true
+		c.Redirect(http.StatusSeeOther, "/result")
+		return
+	}
+
+	if Store.Attempts <= 0 {
+		Store.Win = false
+		c.Redirect(http.StatusSeeOther, "/result")
+		return
+	}
+
+	c.HTML(http.StatusOK, "game.html", gin.H{
+		"level":    Store.Level,
+		"maxNum":   Store.MaxNum,
+		"attempts": Store.Attempts,
+		"message":  hint,
+	})
+}
+
+func showResult(c *gin.Context) {
+	c.HTML(http.StatusOK, "result.html", gin.H{
+		"win":    Store.Win,
+		"secret": Store.Secret,
+	})
+}
+
+func showLeaderboard(c *gin.Context) {
+	c.HTML(http.StatusOK, "result.html", nil)
 }

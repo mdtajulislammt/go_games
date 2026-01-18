@@ -1,7 +1,9 @@
 package main
 
-import "go-guessing-game/game"
+import (
+	"go-guessing-game-web/game"
+)
 
 func main() {
-    game.Start()
+	game.StartWeb()
 }

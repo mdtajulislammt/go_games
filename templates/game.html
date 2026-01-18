@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess the Number</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 48px 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                  0 0 0 1px rgba(59, 130, 246, 0.2);
+      max-width: 500px;
+      width: 100%;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      color: #60a5fa;
+      margin-bottom: 20px;
+      font-size: 2em;
+      text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+    }
+
+    .attempts-display {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.2) 100%);
+      border: 2px solid rgba(59, 130, 246, 0.4);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .attempts-label {
+      color: #94a3b8;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .attempts-number {
+      color: #60a5fa;
+      font-size: 2.5em;
+      font-weight: bold;
+      text-shadow: 0 0 15px rgba(96, 165, 250, 0.6);
+    }
+
+    .message-box {
+      background: rgba(30, 41, 59, 0.6);
+      border-left: 4px solid #3b82f6;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .message-box p {
+      color: #e2e8f0;
+      font-size: 1.1em;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .message-box.success {
+      border-left-color: #22c55e;
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .message-box.error {
+      border-left-color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .message-box.info {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 20px 24px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 2px solid rgba(59, 130, 246, 0.3);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-size: 1.3em;
+      text-align: center;
+      transition: all 0.3s ease;
+      outline: none;
+      font-weight: 600;
+    }
+
+    input[type="number"]:hover {
+      border-color: rgba(59, 130, 246, 0.6);
+      background: rgba(30, 41, 59, 1);
+    }
+
+    input[type="number"]:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+      background: rgba(30, 41, 59, 1);
+    }
+
+    input[type="number"]::placeholder {
+      color: #64748b;
+    }
+
+    /* Remove spinner buttons */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.3em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .hint-box {
+      background: rgba(30, 41, 59, 0.4);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .hint-box p {
+      color: #94a3b8;
+      font-size: 0.95em;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="game-header">
+      <h1>🎯 Guess the Number</h1>
+      <p style="color: #94a3b8; font-size: 1.1em;">Range: 1 to {{ .maxNum }}</p>
+    </div>
+
+    <div class="attempts-display">
+      <div class="attempts-label">Attempts Remaining</div>
+      <div class="attempts-number">{{ .attempts }}</div>
+    </div>
+
+    {{ if .message }}
+    <div class="message-box {{ if eq .message "Correct! You won!" }}success{{ else if eq .message "Too high! Try again." }}info{{ else if eq .message "Too low! Try again." }}info{{ else }}error{{ end }}">
+      <p>{{ .message }}</p>
+    </div>
+    {{ else }}
+    <div class="message-box">
+      <p class="pulse">Make your first guess! 🤔</p>
+    </div>
+    {{ end }}
+
+    <form action="/guess" method="POST">
+      <div class="input-group">
+        <input 
+          type="number" 
+          name="guess" 
+          placeholder="Enter your guess" 
+          required 
+          min="1" 
+          max="{{ .maxNum }}"
+          autofocus
+        />
+      </div>
+      <button type="submit">🎲 Submit Guess</button>
+    </form>
+
+    <div class="hint-box">
+      <p>💡 Think strategically and use your attempts wisely!</p>
+    </div>
+  </div>
+
+  <script>
+    // Auto-focus on input when page loads
+    document.querySelector('input[type="number"]').focus();
+    
+    // Add enter key support
+    document.querySelector('input[type="number"]').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.target.form.submit();
+      }
+    });
+  </script>
+</body>
+</html>
